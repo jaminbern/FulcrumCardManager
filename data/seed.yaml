@@ -1,0 +1,124 @@
+products:
+  - code: CARD_FULCRUM
+    name: Fulcrum Card Platform
+    description: Core card issuing product
+    latest_version: v5.2
+    baselines:
+      - version: v5.2
+        config:
+          limits:
+            daily_spend: 5000
+            monthly_spend: 20000
+          fraud:
+            velocity_checks: true
+            3ds: required
+          cards:
+            virtual: true
+            physical: true
+
+  - code: CARD_ANALYTICS
+    name: Fulcrum Insights
+    description: Analytics dashboards
+    latest_version: v2.1
+    baselines:
+      - version: v2.0
+        config:
+          dashboards:
+            - overview
+            - interchange
+          refresh_rate_minutes: 60
+
+clients:
+  - code: ACME
+    name: Acme Industries
+    industry: Manufacturing
+    timezone: America/New_York
+    support_agreement:
+      tier: gold
+      hours_of_operation: "24x7"
+      response_time_sla_minutes: 30
+      escalation_contacts:
+        - ops@acme.example
+        - cto@acme.example
+    products:
+      - product_code: CARD_FULCRUM
+        support_tier: platinum
+        configurations:
+          - name: acme-production
+            overrides:
+              limits:
+                daily_spend: 10000
+              fraud:
+                risk_ruleset: acme-premium
+        reporting:
+          - name: Monthly Fulcrum Report
+            frequency: monthly
+            delivery_channel: email
+            format: pdf
+            recipients:
+              - finance@acme.example
+              - ops@acme.example
+            schedule_details:
+              day_of_month: 5
+              hour: 9
+              minute: 0
+      - product_code: CARD_ANALYTICS
+        reporting:
+          - name: Weekly Insights Summary
+            frequency: weekly
+            delivery_channel: sftp
+            format: csv
+            recipients:
+              - bi-team@acme.example
+            schedule_details:
+              weekday: 0
+              hour: 6
+              minute: 30
+    integrations:
+      - integration_type: sftp
+        name: Acme Secure Drop
+        endpoint_uri: sftp://sftp.acme.example/reports
+        auth_method: ssh_key
+        credentials:
+          username: acme_ops
+
+  - code: GLOBEX
+    name: Globex Financial
+    industry: Financial Services
+    timezone: Europe/London
+    support_agreement:
+      tier: platinum
+      hours_of_operation: "24x7"
+      response_time_sla_minutes: 15
+      escalation_contacts:
+        - noc@globex.example
+    products:
+      - product_code: CARD_FULCRUM
+        configurations:
+          - name: globex-internal
+            overrides:
+              cards:
+                physical: false
+              limits:
+                monthly_spend: 50000
+        reporting:
+          - name: Quarterly Compliance Summary
+            frequency: quarterly
+            delivery_channel: email
+            format: pdf
+            recipients:
+              - compliance@globex.example
+            schedule_details:
+              day_of_month: 1
+              hour: 8
+              minute: 0
+    integrations:
+      - integration_type: api
+        name: Globex Compliance API
+        endpoint_uri: https://api.globex.example/fulcrum
+        auth_method: oauth2
+        credentials:
+          client_id: globex-client
+          scopes:
+            - reports:read
+            - cards:read
